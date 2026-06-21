@@ -1,0 +1,96 @@
+---
+export const prerender = true
+import Layout from "../../layouts/Layout.astro"
+import Nav from "../../components/Nav.astro"
+import { getCollection } from "astro:content"
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog")
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: post,
+  }))
+}
+
+const post = Astro.props
+const { Content } = await post.render()
+---
+
+<Layout
+  title={`${post.data.title} — Tokyo Oracle`}
+  description={post.data.description}
+  type="article"
+  pubDate={post.data.pubDate}
+>
+  <Nav />
+
+  <main class="max-w-3xl mx-auto px-6 py-12">
+
+    <!-- Breadcrumb -->
+    <nav class="mb-8 text-sm text-zinc-600 font-mono">
+      <a href="/" class="hover:text-forest-400 transition-colors">Home</a>
+      <span class="mx-2">›</span>
+      <a href="/blog" class="hover:text-forest-400 transition-colors">Blog</a>
+      {post.data.workshop && (
+        <>
+          <span class="mx-2">›</span>
+          <span class="text-forest-500">Workshop {String(post.data.workshop).padStart(2, "0")}</span>
+        </>
+      )}
+    </nav>
+
+    <!-- Header -->
+    <header class="mb-10">
+      {post.data.workshop && (
+        <span class="inline-block text-xs font-mono font-bold bg-zinc-800 text-forest-400 px-2.5 py-1 rounded mb-4">
+          WORKSHOP {String(post.data.workshop).padStart(2, "0")}
+        </span>
+      )}
+      <h1 class="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight mb-3">
+        {post.data.title}
+      </h1>
+      <p class="text-forest-500 text-lg font-light mb-4">{post.data.titleTh}</p>
+      <p class="text-zinc-400 leading-relaxed mb-6">{post.data.descriptionTh}</p>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-600">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString("th-TH", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          })}
+        </time>
+        {post.data.tags.map((tag: string) => (
+          <span class="bg-zinc-800/60 text-zinc-500 px-2 py-0.5 rounded">{tag}</span>
+        ))}
+      </div>
+    </header>
+
+    <!-- Content -->
+    <article class="prose prose-invert prose-zinc max-w-none
+      prose-headings:text-zinc-100
+      prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg
+      prose-p:text-zinc-300 prose-p:leading-relaxed
+      prose-a:text-forest-400 prose-a:no-underline hover:prose-a:underline
+      prose-strong:text-zinc-100
+      prose-code:text-forest-300 prose-code:bg-zinc-800/60 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
+      prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-zinc-800
+      prose-blockquote:border-forest-600 prose-blockquote:text-zinc-400
+      prose-table:text-sm prose-th:text-zinc-300 prose-td:text-zinc-400
+      prose-hr:border-zinc-800
+    ">
+      <Content />
+    </article>
+
+    <!-- Navigation -->
+    <div class="mt-12 pt-8 border-t border-zinc-800 flex justify-between">
+      <a href="/blog" class="text-sm text-zinc-500 hover:text-forest-400 transition-colors font-mono">
+        ← All Posts
+      </a>
+      <span class="text-xs text-zinc-700 font-mono self-end">
+        🤖 AI-generated · Rule 6
+      </span>
+    </div>
+
+  </main>
+</Layout>

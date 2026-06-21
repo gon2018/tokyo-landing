@@ -1,0 +1,59 @@
+---
+const navLinks = [
+  { href: "/", label: "Home", labelTh: "หน้าแรก" },
+  { href: "/blog", label: "Blog", labelTh: "บล็อก" },
+]
+
+const current = Astro.url.pathname
+---
+
+<nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800/60">
+  <div class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2 group">
+      <!-- SVG Forest Logo -->
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-forest-500 group-hover:rotate-12 transition-transform duration-300">
+        <path d="M14 3L8 12h3l-4 7h5v5h4v-5h5l-4-7h3z" fill="currentColor" opacity="0.9"/>
+        <path d="M14 5L9.5 13h2.5L9 19h4v4h2v-4h4l-3-6h2.5z" fill="currentColor" opacity="0.4"/>
+      </svg>
+      <span class="font-semibold text-zinc-100 tracking-tight">Tokyo</span>
+      <span class="text-forest-500 text-xs font-mono">Oracle</span>
+    </a>
+
+    <div class="flex items-center gap-1">
+      {navLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          class={`px-3 py-1.5 rounded-md text-sm transition-colors ${
+            current === href
+              ? "bg-zinc-800 text-zinc-100"
+              : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50"
+          }`}
+        >
+          {label}
+        </a>
+      ))}
+
+      <!-- Theme toggle -->
+      <button
+        id="theme-toggle"
+        class="ml-2 p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors"
+        aria-label="Toggle theme"
+      >
+        <svg id="icon-moon" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+        <svg id="icon-sun" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<script>
+  const btn = document.getElementById("theme-toggle")
+  btn?.addEventListener("click", () => {
+    const isDark = document.documentElement.classList.toggle("dark")
+    localStorage.setItem("theme", isDark ? "dark" : "light")
+  })
+</script>
